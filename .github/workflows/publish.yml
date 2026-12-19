@@ -1,0 +1,27 @@
+# Publishes to PyPI when a version tag (v0.1.0, ...) is pushed. PyPI trusted publishing:
+# no token is stored anywhere. One-time setup on pypi.org, under "Publishing" in the
+# account: add a pending publisher with project airflow-provider-proxmint, owner proxmint,
+# repository airflow-provider-proxmint, workflow publish.yml, environment pypi.
+
+name: Publish
+
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v6
+      - run: uv build
+      - run: uv publish

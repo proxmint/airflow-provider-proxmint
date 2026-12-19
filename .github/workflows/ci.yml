@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        airflow: ["2.11.2", "3.4.1"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v6
+      - run: uv venv --python 3.12
+      - run: >
+          uv pip install "apache-airflow==${{ matrix.airflow }}" "pytest>=8"
+          -c "https://raw.githubusercontent.com/apache/airflow/constraints-${{ matrix.airflow }}/constraints-3.12.txt"
+      - run: uv pip install --no-deps .
+      - run: .venv/bin/python -m pytest -q
